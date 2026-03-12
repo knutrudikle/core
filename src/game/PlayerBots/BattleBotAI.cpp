@@ -1781,6 +1781,26 @@ void BattleBotAI::UpdateInCombatAI_Mage()
 {
     if (Unit* pVictim = me->GetVictim())
     {
+        if (m_spells.mage.pIceBlock &&
+            (me->GetHealthPercent() < 25.0f) &&
+            CanTryToCastSpell(me, m_spells.mage.pIceBlock))
+        {
+            // TEMP DEBUG: Need to test. So far, no mages have had ice block. Might try forcing all mages to load frost spec. Might also try forcing all battlebots to spawn as mage for testing.
+            if (DoCastSpell(me, m_spells.mage.pIceBlock) == SPELL_CAST_OK)
+                return;
+        }
+
+        if (m_spells.mage.pBlink &&
+            me->HasUnitState(UNIT_STATE_CAN_NOT_MOVE) &&
+            CanTryToCastSpell(me, m_spells.mage.pBlink))
+        {
+            if (me->GetMotionMaster()->GetCurrentMovementGeneratorType())
+                me->GetMotionMaster()->MoveIdle();
+
+            if (DoCastSpell(me, m_spells.mage.pBlink) == SPELL_CAST_OK)
+                return;
+        }
+
         if (m_spells.mage.pCombustion &&
             CanTryToCastSpell(me, m_spells.mage.pCombustion))
         {
