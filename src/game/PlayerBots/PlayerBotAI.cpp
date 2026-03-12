@@ -73,11 +73,32 @@ enum
     AURA_REGEN_MANA = 430,
 };
 
+std::string PlayerBotAI::GenerateFreePlayerName(uint8 class_, uint32 race_)
+{
+    // RACE:  WAR PAL HUN ROG PRI __ SHA MAG LOC __ DRU
+    static const std::string race_class_names[8][11] = {
+        {"Swifty", "Athene", "", "Kick", "Benediction", "", "", "Merlin", "Agrippa", "", ""},   // HUMAN
+        {"Waaagh", "", "Iloveyou", "Angwe", "", "", "Unbreakable", "", "Kralnor", "", ""},      // ORC
+        {"Stunty", "Karma", "Gedran", "Diddler", "Thebeard", "", "", "", "", "", ""},           // DWARF
+        {"Machismo", "", "Pewpew", "Inotep", "Artemisa", "", "", "", "", "", "Durid"},          // NIGHT ELF
+        {"Noktyn", "", "", "Grim", "Anathema", "", "", "Vurtne", "Joints", "", ""},             // UNDEAD
+        {"Dives", "", "Pat", "", "", "", "Chungus", "", "", "", "Alamo"},                       // TAUREN
+        {"Bilbo", "", "", "Minime", "", "", "", "Piccolina", "Bitesize", "", ""},               // GNOME
+        {"Gutrot", "", "Piderman", "Baman", "Goon", "", "Mojojojo", "Abracadabra", "", "", ""}, // TROLL
+    };
+
+    const std::string name = race_class_names[race_ - 1][class_ - 1];
+
+    if (name.empty() || sObjectMgr.GetPlayerGuidByName(name))
+        return sObjectMgr.GenerateFreePlayerName();
+
+    return name;
+}
 
 bool PlayerBotAI::SpawnNewPlayer(WorldSession* sess, uint8 class_, uint32 race_, uint32 mapId, uint32 instanceId, float x, float y, float z, float o, Player* pClone)
 {
     ASSERT(botEntry);
-    std::string name = sObjectMgr.GenerateFreePlayerName();
+    std::string name = GenerateFreePlayerName(class_, race_);
     normalizePlayerName(name);
 
     uint8 gender;
