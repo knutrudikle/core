@@ -812,7 +812,7 @@ void BattleBotAI::UpdateAI(uint32 const diff)
         }
     }
 
-    if (me->HasUnitState(UNIT_STATE_CAN_NOT_REACT_OR_LOST_CONTROL))
+    if (me->HasUnitState(UNIT_STATE_LOST_CONTROL))
         return;
 
     if (me->GetCurrentSpell(CURRENT_AUTOREPEAT_SPELL))
@@ -952,7 +952,8 @@ void BattleBotAI::UpdateAI(uint32 const diff)
             me->SendMovementPacket(MSG_MOVE_SET_FACING, false);
         }
 
-        if (!me->HasUnitState(UNIT_STATE_MELEE_ATTACKING) &&
+        if (!me->HasUnitState(UNIT_STATE_CAN_NOT_MOVE) &&
+            !me->HasUnitState(UNIT_STATE_MELEE_ATTACKING) &&
            (m_role != ROLE_HEALER) &&
             IsValidHostileTarget(pVictim) &&
             AttackStart(pVictim))
@@ -1781,6 +1782,27 @@ void BattleBotAI::UpdateInCombatAI_Mage()
 {
     if (Unit* pVictim = me->GetVictim())
     {
+        if (m_spells.mage.pIceBlock &&
+            (me->GetHealthPercent() < 25.0f) &&
+            CanTryToCastSpell(me, m_spells.mage.pIceBlock))
+        {
+            // TEMP DEBUG: Need to test. So far, no mages have had ice block. Might try forcing all mages to load frost spec. Might also try forcing all battlebots to spawn as mage for testing.
+            if (DoCastSpell(me, m_spells.mage.pIceBlock) == SPELL_CAST_OK)
+                return;
+        }
+
+        if (m_spells.mage.pBlink &&
+            me->HasUnitState(UNIT_STATE_CAN_NOT_MOVE) &&
+            CanTryToCastSpell(me, m_spells.mage.pBlink))
+        {
+            if (me->GetMotionMaster()->GetCurrentMovementGeneratorType())
+                me->GetMotionMaster()->MoveIdle();
+
+            // TEMP DEBUG: Break here to test blink when stunned / rooted.
+            if (DoCastSpell(me, m_spells.mage.pBlink) == SPELL_CAST_OK)
+                return;
+        }
+
         if (m_spells.mage.pCombustion &&
             CanTryToCastSpell(me, m_spells.mage.pCombustion))
         {
@@ -1794,14 +1816,6 @@ void BattleBotAI::UpdateInCombatAI_Mage()
             CanTryToCastSpell(pVictim, m_spells.mage.pPyroblast))
         {
             if (DoCastSpell(pVictim, m_spells.mage.pPyroblast) == SPELL_CAST_OK)
-                return;
-        }
-
-        if (m_spells.mage.pIceBlock &&
-           (me->GetHealthPercent() < 10.0f) &&
-            CanTryToCastSpell(me, m_spells.mage.pIceBlock))
-        {
-            if (DoCastSpell(me, m_spells.mage.pIceBlock) == SPELL_CAST_OK)
                 return;
         }
 
@@ -1839,8 +1853,7 @@ void BattleBotAI::UpdateInCombatAI_Mage()
             }
 
             if (m_spells.mage.pBlink &&
-               (me->HasUnitState(UNIT_STATE_CAN_NOT_MOVE) ||
-                me->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED)) &&
+                me->HasAuraType(SPELL_AURA_MOD_DECREASE_SPEED) &&
                 CanTryToCastSpell(me, m_spells.mage.pBlink))
             {
                 if (me->GetMotionMaster()->GetCurrentMovementGeneratorType())

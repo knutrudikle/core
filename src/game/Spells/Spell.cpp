@@ -3566,6 +3566,7 @@ SpellCastResult Spell::prepare(Aura* triggeredByAura, uint32 chance)
 
         if (!IsChannelingVisual())
         {
+            // TEMP DEBUG: Strict check cast is run when mage can not move and tries to Blink. Result is always SPELL_FAILED_BAD_TARGETS (10).
             SpellCastResult result = CheckCast(true);
             Unit* pTarget = m_targets.getUnitTarget();
             if (result != SPELL_CAST_OK || (IsAutoRepeat() && m_caster == pTarget))
@@ -5603,6 +5604,8 @@ SpellCastResult Spell::CheckCast(bool strict)
             if (m_casterUnit->IsInCombat() && m_spellInfo->IsNonCombatSpell())
                 return SPELL_FAILED_AFFECTING_COMBAT;
 
+            // TEMP DEBUG: Error generated here on account of failed to ValidateExplicitTargetMask for Blink (5611, I believe).
+            // Thoughts. Wrong blink spell learned / called? Something special about BattleBot / PlayerBots that prevents them from Blinking? Causes navigation issues?
             if (m_casterUnit->IsCharmerOrOwnerPlayerOrPlayerItself() && !ValidateExplicitTargetMask())
                 return SPELL_FAILED_BAD_TARGETS;
 
