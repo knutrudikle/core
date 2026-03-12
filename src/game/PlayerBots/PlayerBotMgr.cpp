@@ -172,6 +172,7 @@ void PlayerBotMgr::OnBotLogin(PlayerBotEntry *e)
 void PlayerBotMgr::OnBotLogout(PlayerBotEntry *e)
 {
     e->state = PB_STATE_OFFLINE;
+    sObjectMgr.m_playerNameToGuid.erase(e->name);
     if (m_confDebug)
         sLog.Out(LOG_BASIC, LOG_LVL_MINIMAL, "[PlayerBot][Logout] '%s' GUID:%u Acc:%u", e->name.c_str(), e->playerGUID, e->accountId);
 }
