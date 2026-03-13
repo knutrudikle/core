@@ -2557,6 +2557,10 @@ void CombatBotBaseAI::EquipRandomGearInEmptySlots()
         if (pProto->Class != ITEM_CLASS_WEAPON && pProto->Class != ITEM_CLASS_ARMOR)
             continue;
 
+        // Only chest armor that provides armor (no festive outfits)
+        if ((pProto->InventoryType == INVTYPE_CHEST || pProto->InventoryType == INVTYPE_ROBE) && !pProto->Armor)
+            continue;
+
         // No tabards and shirts
         if (pProto->InventoryType == INVTYPE_TABARD || pProto->InventoryType == INVTYPE_BODY)
             continue;
@@ -2582,6 +2586,10 @@ void CombatBotBaseAI::EquipRandomGearInEmptySlots()
 
         // Avoid low level items
         if ((pProto->ItemLevel + sWorld.getConfig(CONFIG_UINT32_PARTY_BOT_RANDOM_GEAR_LEVEL_DIFFERENCE)) < me->GetLevel())
+            continue;
+
+        // Avoid high level items
+        if ((pProto->ItemLevel > me->GetLevel() + 5 + sWorld.getConfig(CONFIG_UINT32_PARTY_BOT_RANDOM_GEAR_LEVEL_DIFFERENCE)))
             continue;
 
         if (me->CanUseItem(pProto, onlyPvE) != EQUIP_ERR_OK)
